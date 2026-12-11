@@ -1,0 +1,105 @@
+/* ═══════════════════════════════════════════════════════════════════
+   نَسَق — الحركات (المرحلة 2). المرجع: web/docs/MOTION.md
+   قاعدة: transform وopacity فقط (لا width/height/top/left)، مدد 200–700ms، منحنيات ناعمة.
+   تقليل الحركة: base.css يقصّر كل حركات CSS إلى 0.01ms، وmotion.js لا يخفي شيئًا للظهور التدريجي
+   ويكتفي بتلاشٍ خفيف قصير.
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --dur-1: 200ms;   /* ضغط زر، نقاط الألوان */
+  --dur-2: 350ms;   /* قوائم، تبديل صورة */
+  --dur-3: 500ms;   /* ظهور عند التمرير، دُرج */
+  --dur-4: 700ms;   /* دخول الهيرو، طيران إلى السلة */
+  --ease-soft: cubic-bezier(.22, .61, .36, 1);
+  --ease-emph: cubic-bezier(.16, 1, .3, 1);
+  --ease-swift: cubic-bezier(.4, 0, .2, 1);
+  --stagger: 70ms;
+  --reveal-y: 26px;
+}
+
+/* ── 1) ظهور عند التمرير (motion.js يضع .rv للعناصر تحت الشاشة فقط، ثم .in مرة واحدة) ── */
+.rv { opacity: 0; transform: translate3d(0, var(--reveal-y), 0); }
+.rv.in { opacity: 1; transform: none; transition: opacity var(--dur-3) var(--ease-soft), transform var(--dur-4) var(--ease-emph); transition-delay: calc(var(--i, 0) * var(--stagger)); }
+
+/* ── 2) الهيرو: دخول متتابع (الصورة لا تُخفى أبدًا: هي عنصر LCP، تتحرك بالمقياس فقط) ── */
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 28px, 0); } }
+@keyframes settle { from { transform: scale(1.06); } }
+@keyframes floatIn { from { opacity: 0; transform: translate3d(0, 40px, 0) rotate(-3deg); } }
+.hero-copy > * { animation: rise var(--dur-4) var(--ease-emph) both; }
+.hero-copy > :nth-child(1) { animation-delay: 80ms; }
+.hero-copy > :nth-child(2) { animation-delay: 160ms; }
+.hero-copy > :nth-child(3) { animation-delay: 260ms; }
+.hero-copy > :nth-child(4) { animation-delay: 360ms; }
+.hero-copy > :nth-child(5) { animation-delay: 460ms; }
+.hero-arch img { animation: settle 700ms var(--ease-soft) both; }
+.hero-float img { animation: floatIn var(--dur-4) var(--ease-emph) both; animation-delay: 420ms; }
+.hf-2 img { animation-delay: 560ms; }
+/* parallax: motion.js يحدّث --par على الكمبيوتر فقط */
+.hero-media { transform: translate3d(0, var(--par, 0px), 0); }
+.hero-float { transform: translate3d(0, calc(var(--par, 0px) * -.6), 0); }
+.hero-scroll span { animation: scrollHint 1.8s var(--ease-swift) infinite; }
+@keyframes scrollHint { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(14px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+
+/* ── 3) الترويسة: تقلّص بالمقياس (الارتفاع ثابت فلا تحريك للتخطيط) ── */
+.site-header .header-row { transition: none; }
+.site-header.is-scrolled .header-row { min-height: var(--header-h); }
+.site-header .brand { transform-origin: right center; transition: transform var(--dur-3) var(--ease-soft); }
+[dir="ltr"] .site-header .brand { transform-origin: left center; }
+.site-header.is-scrolled .brand { transform: scale(.88); }
+.site-header.is-scrolled .brand-mark { transform: none; }
+/* البحث: الحقل يظهر بتلاشٍ وانزلاق (العرض يتغيّر فورًا) */
+.search input { transition: opacity var(--dur-2) var(--ease-soft), transform var(--dur-2) var(--ease-soft); }
+.search:not(.open):not(:has(input:focus)) input { transform: translate3d(8px, 0, 0); }
+.mm-nav a, .mm-links a { opacity: 0; transform: translate3d(0, 16px, 0); transition: opacity var(--dur-3) var(--ease-soft), transform var(--dur-3) var(--ease-emph); }
+.mobile-menu.open .mm-nav a, .mobile-menu.open .mm-links a { opacity: 1; transform: none; }
+.mobile-menu.open .mm-nav a:nth-child(1) { transition-delay: 60ms; } .mobile-menu.open .mm-nav a:nth-child(2) { transition-delay: 110ms; }
+.mobile-menu.open .mm-nav a:nth-child(3) { transition-delay: 160ms; } .mobile-menu.open .mm-nav a:nth-child(4) { transition-delay: 210ms; }
+.mobile-menu.open .mm-links a { transition-delay: 260ms; }
+
+/* ── 4) الأزرار والبطاقات ── */
+.btn:active:not([disabled]) { transform: scale(.97); transition-duration: 90ms; }
+.icon-btn:active, .chip:active, .swatch:active, .size:active:not([disabled]) { transform: scale(.94); }
+.btn.added { position: relative; }
+.btn.added::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--olive) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12 5 5 9-10' fill='none' stroke='%23F4EFE7' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 24px no-repeat; animation: addedPop 700ms var(--ease-soft) both; }
+@keyframes addedPop { 0% { opacity: 0; transform: scale(.9); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.cart-count.bump { animation: bump .5s var(--ease-emph); }
+@keyframes bump { 30% { transform: scale(1.45); } 60% { transform: scale(.92); } }
+.dot { transition: transform var(--dur-1) var(--ease-emph), box-shadow var(--dur-1) var(--ease-soft); }
+
+/* ── 5) انتقالات الصفحات (View Transitions، والبديل في app.js بتلاشٍ) ── */
+::view-transition-old(root) { animation: vtOut 220ms var(--ease-swift) both; }
+::view-transition-new(root) { animation: vtIn 360ms var(--ease-soft) both; }
+@keyframes vtOut { to { opacity: 0; } }
+@keyframes vtIn { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+::view-transition-group(product-hero) { animation-duration: 450ms; animation-timing-function: var(--ease-emph); }
+::view-transition-old(site-header), ::view-transition-new(site-header) { animation: none; }
+.site-header { view-transition-name: site-header; }
+
+/* ── 6) المعارض (حركات إضافية خارج عناصر التبديل المقيسة) ── */
+.sh-scene[data-mode="focus"] .sh-ring { animation: spotPulse 3.2s var(--ease-swift) infinite; }
+@keyframes spotPulse { 50% { opacity: .62; } }
+.scene-clothing { transition: background-color var(--dur-4) var(--ease-soft); }
+.cl-bar > * { transition: opacity var(--dur-2) var(--ease-soft), transform var(--dur-2) var(--ease-soft); }
+.stage-bottom > * { animation: rise var(--dur-3) var(--ease-emph) both; }
+.stage-bottom > :nth-child(2) { animation-delay: 60ms; } .stage-bottom > :nth-child(3) { animation-delay: 120ms; }
+
+/* ── 7) السلة ── */
+.fly-to-cart { position: fixed; z-index: var(--z-toast); pointer-events: none; object-fit: contain; border-radius: var(--radius-sm); will-change: transform, opacity; filter: drop-shadow(0 16px 18px rgb(0 0 0 / .25)); }
+.cd-line { animation: rise var(--dur-3) var(--ease-emph) both; }
+.cd-line:nth-child(2) { animation-delay: 50ms; } .cd-line:nth-child(3) { animation-delay: 100ms; } .cd-line:nth-child(n+4) { animation-delay: 150ms; }
+
+/* ── 8) التحميل: الصور تظهر بتلاشٍ من نسخة مكبّرة قليلًا، والهياكل بلمعة ── */
+img.lz { opacity: 0; transform: scale(1.025); }
+img.lz.ld { opacity: 1; transform: none; transition: opacity var(--dur-3) var(--ease-soft), transform var(--dur-4) var(--ease-soft); }
+.skeleton { background: linear-gradient(100deg, var(--surface-sunken) 30%, color-mix(in srgb, var(--surface-sunken) 30%, #fff) 50%, var(--surface-sunken) 70%); background-size: 220% 100%; }
+
+/* ── 9) المقاس غير المتاح: اهتزاز خفيف ── */
+@keyframes nudge { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.nudge { animation: nudge .42s var(--ease-swift); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv { opacity: 1; transform: none; }
+  .hero-media, .hero-float { transform: none; }
+  img.lz { opacity: 1; transform: none; }
+  .mm-nav a, .mm-links a { opacity: 1; transform: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

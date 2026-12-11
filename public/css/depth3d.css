@@ -1,0 +1,58 @@
+/* نَسَق — الحركات ثلاثية الأبعاد (طبقة فوق motion.css). كلها مشروطة بـ html[data-3d="on"] الذي تضبطه flags3d.js:
+   تقليل الحركة، أو اختيار الزائر، أو جهاز ضعيف، أو هبوط الإطارات ← الخاصية off وتعود الواجهة كما كانت.
+   transform وopacity وtranslate فقط: لا تحريك لأي خاصية تخطيط. المتغيرات تكتبها depth3d.js. */
+:root { --persp: 900px; --tilt-follow: 90ms; --tilt-return: 520ms; }
+
+.m3d-toggle { display: inline-flex; align-items: center; gap: .55rem; background: none; border: 1px solid rgb(255 255 255 / .18); color: inherit; font: inherit; padding: .2rem .8rem .2rem .55rem; border-radius: var(--radius-pill); cursor: pointer; }
+.m3d-toggle .sw { position: relative; width: 28px; height: 16px; border-radius: 999px; background: rgb(255 255 255 / .22); transition: background-color .25s ease; }
+.m3d-toggle .sw::after { content: ''; position: absolute; top: 2px; inset-inline-start: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ivory, #f4efe7); transition: transform .25s ease; }
+.m3d-toggle[aria-pressed="true"] .sw { background: var(--olive, #545b46); }
+.m3d-toggle[aria-pressed="true"] .sw::after { transform: translateX(-12px); }
+[dir="ltr"] .m3d-toggle[aria-pressed="true"] .sw::after { transform: translateX(12px); }
+.m3d-toggle:focus-visible { outline: 2px solid var(--ivory, #f4efe7); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ───── 1) بطاقات المنتجات: ميلان + لمعة + عمق ───── */
+  html[data-3d="on"] .pcard .pc-img { transform: perspective(var(--persp)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(0, var(--lift, 0px), 0); transition: box-shadow .5s var(--ease-soft), transform var(--tilt-return) var(--ease-soft); }
+  html[data-3d="on"] .pcard:hover .pc-img { --lift: -6px; }
+  html[data-3d="on"] .pcard .pc-img.t3d-live { transition: box-shadow .5s var(--ease-soft), transform var(--tilt-follow) linear; will-change: transform; }
+  html[data-3d="on"] .pcard .pc-img::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / .6), transparent 52%), radial-gradient(circle at calc(100% - var(--gx, 50%)) calc(100% - var(--gy, 30%)), rgb(80 50 28 / .13), transparent 62%); transition: opacity .4s var(--ease-soft); }
+  html[data-3d="on"] .pcard .pc-img.t3d-live::before { opacity: 1; }
+  html[data-3d="on"] .pcard .pc-img > img, html[data-3d="on"] .pcard .pc-img picture img { translate: var(--px, 0px) var(--py, 0px); transition: opacity .55s var(--ease), transform .9s var(--ease), translate var(--tilt-return) var(--ease-soft); }
+  html[data-3d="on"] .pcard .pc-img .tags { translate: calc(var(--px, 0px) * 2.2) calc(var(--py, 0px) * 2.2); transition: translate var(--tilt-return) var(--ease-soft); }
+
+  /* بطاقات الأقسام في الرئيسية: العمق بحركة الطبقات (الصورة تتزحزح عكس النص) واللمعة، دون إمالة البطاقة نفسها */
+  html[data-3d="on"] .cat-card picture, html[data-3d="on"] .cat-card > img { scale: 1.06; translate: calc(var(--px, 0px) * 1.6) calc(var(--py, 0px) * 1.6); transition: transform 1.2s var(--ease), translate var(--tilt-return) var(--ease-soft); }
+  html[data-3d="on"] .cat-card .cc-body { translate: calc(var(--px, 0px) * -1.2) calc(var(--py, 0px) * -1.2); transition: translate var(--tilt-return) var(--ease-soft); }
+  html[data-3d="on"] .cat-card::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / .38), transparent 55%); mix-blend-mode: soft-light; transition: opacity .4s var(--ease-soft); }
+  html[data-3d="on"] .cat-card.t3d-live::before { opacity: 1; }
+  html[data-3d="on"] .cat-card.t3d-live picture, html[data-3d="on"] .cat-card.t3d-live > img { transition: transform 1.2s var(--ease), translate var(--tilt-follow) linear; }
+
+  /* ───── 2) الهيرو: طبقات بسرعات مختلفة ───── */
+  html[data-3d="on"] .hero-media { perspective: 900px; }
+  html[data-3d="on"] .hero-arch { transform: rotateY(calc(var(--hx, 0) * 12deg)) rotateX(calc(var(--hy, 0) * -8deg)); transition: transform .7s var(--ease-soft); }
+  /* اللمعة طبقة أكبر من القوس تتحرك بـ translate (يتولاها المركِّب) بدل إعادة رسم تدرّج كل إطار */
+  html[data-3d="on"] .hero-arch::before { content: ''; position: absolute; inset: -50%; z-index: 2; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / .26), transparent 26%); translate: calc(var(--hx, 0) * 22%) calc(var(--hy, 0) * 22%); transition: opacity .5s var(--ease-soft), translate .7s var(--ease-soft); }
+  html[data-3d="on"] .hero.h3d-live .hero-arch::before { opacity: 1; }
+  html[data-3d="on"] .hero-float { translate: calc(var(--hx, 0) * -22px) calc(var(--hy, 0) * -16px); transition: translate .8s var(--ease-soft); }
+  html[data-3d="on"] .hf-2 { translate: calc(var(--hx, 0) * -34px) calc(var(--hy, 0) * -22px); }
+
+  /* الجوال واللمس: انجراف ذاتي بطيء للقوس بدل المؤشر (يتوقف عند خروج الهيرو من الشاشة) */
+  @media (hover: none), (pointer: coarse), (max-width: 900px) {
+    html[data-3d="on"] .hero-arch { animation: heroDrift 9s ease-in-out infinite alternate; animation-play-state: paused; }
+    html[data-3d="on"] .hero.in-view .hero-arch { animation-play-state: running; }
+    html[data-3d="on"] .hero-float { animation: heroBob 7s ease-in-out infinite alternate; animation-play-state: paused; }
+    html[data-3d="on"] .hero.in-view .hero-float { animation-play-state: running; }
+    html[data-3d="on"] .hf-2 { animation-delay: -3s; }
+  }
+  @keyframes heroDrift { from { transform: rotateY(-5deg) rotateX(2deg); } to { transform: rotateY(5deg) rotateX(-2deg); } }
+  @keyframes heroBob { from { transform: translate3d(0, -4px, 0); } to { transform: translate3d(0, 6px, 0); } }
+
+  /* ───── 3) الإكسسوارات: المنتج يميل نحو المؤشر ───── */
+  html[data-3d="on"] .acc-fig { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform var(--tilt-return) var(--ease-soft); }
+
+  /* ───── 4) السلة ───── */
+  html[data-3d="on"] .cart-btn { perspective: 260px; }
+  html[data-3d="on"] .cart-count { backface-visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { .m3d-toggle { display: none; } }

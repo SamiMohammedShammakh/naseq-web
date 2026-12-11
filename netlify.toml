@@ -1,0 +1,19 @@
+# Netlify — موقع ساكن لواجهة نَسَق ولوحة إدارتها.
+# المتغيرات (Site configuration → Environment variables):
+#   API_BASE_URL = https://naseq-api.onrender.com   (إلزامي)
+#   WEB_API_MODE = proxy (افتراضي) | direct
+# التوجيه وترويسات الأمان تُولَّد في dist/_redirects وdist/_headers لأنها تعتمد على API_BASE_URL.
+[build]
+  command = "node scripts/build.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# طبقة احتياطية من الترويسات العامة (dist/_headers تضيف CSP المطابقة لعنوان الخادم)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"

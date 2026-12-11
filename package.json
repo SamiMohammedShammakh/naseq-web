@@ -1,0 +1,22 @@
+{
+  "name": "naseq-web",
+  "version": "1.1.0",
+  "private": true,
+  "description": "واجهة متجر نَسَق ولوحة الإدارة — موقع ساكن لـ Netlify",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "python3 scripts/e2e.py --base http://localhost:8888 --shots screenshots",
+    "scenes": "python3 scripts/scenes_e2e.py --base http://localhost:3000",
+    "scenes:record": "python3 scripts/scenes_e2e.py --base http://localhost:3000 --record videos-raw",
+    "real-products": "python3 scripts/real_products_e2e.py --base http://localhost:3100",
+    "order": "python3 scripts/order_e2e.py --base http://localhost:3000",
+    "order:record": "python3 scripts/order_e2e.py --base http://localhost:3000 --record videos-raw"
+  },
+  "license": "UNLICENSED"
+}
